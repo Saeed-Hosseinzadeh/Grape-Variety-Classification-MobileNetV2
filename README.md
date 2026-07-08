@@ -17,7 +17,8 @@ The pipeline is trained to classify four distinct grape varieties:
 - Yaghooti
 - Shahani
 - Farangi
-
+## Application Demo
+![Grape Variety Classifier Demo](assets/demo.gif)
 ## Core Technical Features
 
 - **Dual-Stage Optimization:** Structured pipeline shifting from rigid feature extraction to fine-grained partial backbone tuning.

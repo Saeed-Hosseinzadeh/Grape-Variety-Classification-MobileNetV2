@@ -7,9 +7,8 @@ from typing import Tuple
 
 import numpy as np
 import tensorflow as tf
-from PIL import Image
+from PIL import Image, ImageOps  # ImageOps added for aspect-ratio preserving padding
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
-
 
 CURRENT_DIR = Path(__file__).resolve().parent
 BASE_DIR = CURRENT_DIR.parent
@@ -35,12 +34,14 @@ def load_model_and_classes() -> Tuple[tf.keras.Model, np.ndarray]:
 
 
 def preprocess_image(image_path: Path) -> np.ndarray:
-    """Convert an image file into a MobileNetV2-ready batch tensor."""
+    """Convert an image file into a MobileNetV2-ready batch tensor with padding to maintain aspect ratio."""
     if not image_path.exists():
         raise FileNotFoundError(f"Image not found: {image_path}")
 
     image = Image.open(image_path).convert("RGB")
-    image = image.resize(IMAGE_SIZE)
+
+    # Resizes image while maintaining aspect ratio, padding the remaining areas with black pixels
+    image = ImageOps.pad(image, IMAGE_SIZE, method=Image.Resampling.BICUBIC, color=(0, 0, 0))
 
     image_array = np.asarray(image, dtype=np.float32)
     image_array = preprocess_input(image_array)

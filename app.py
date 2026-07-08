@@ -23,6 +23,7 @@ st.set_page_config(
     layout="centered",
 )
 
+
 @st.cache_resource
 def load_model_resources() -> tuple[tf.keras.Model, np.ndarray]:
     """Cache the computational graph and class mappings to minimize inference latency."""
@@ -34,6 +35,7 @@ def load_model_resources() -> tuple[tf.keras.Model, np.ndarray]:
     model = tf.keras.models.load_model(MODEL_PATH)
     class_names = np.load(CLASS_NAMES_PATH, allow_pickle=False)
     return model, np.asarray(class_names).astype(str)
+
 
 st.title("🍇 Grape Variety Classification via ANN")
 st.write("Upload a grape cluster image to identify its variety.")
@@ -51,7 +53,9 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
     image = Image.open(uploaded_file).convert("RGB")
-    st.image(image, caption="Target Input Image", use_container_width=True)
+
+    # Fixed width applied to maintain consistent UI rendering without distortion
+    st.image(image, caption="Target Input Image", width=350)
 
     # Use a secure temp file context manager to bridge Streamlit bytes stream to CLI prediction layer
     with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
