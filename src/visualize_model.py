@@ -1,12 +1,4 @@
-"""
-Generate a visual architecture diagram of the trained model.
-
-This script loads the final trained CNN model and produces a visual
-diagram showing all layers and connections.
-
-Output:
-    evaluation/model_architecture.png
-"""
+from __future__ import annotations
 
 from pathlib import Path
 
@@ -24,28 +16,25 @@ MODEL_PATH = MODELS_DIR / "grape_model_finetuned_final.h5"
 OUTPUT_PATH = EVAL_DIR / "model_architecture.png"
 
 
-def visualize_model():
-    """
-    Generate and save the model architecture diagram.
-    """
+def visualize_model(output_path: Path = OUTPUT_PATH) -> None:
+    """Render the saved model architecture to an image file."""
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
 
-    EVAL_DIR.mkdir(exist_ok=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    print("Loading model...")
     model = tf.keras.models.load_model(MODEL_PATH)
-
-    print("Generating architecture diagram...")
 
     plot_model(
         model,
-        to_file=OUTPUT_PATH,
+        to_file=str(output_path),
         show_shapes=True,
         show_layer_names=True,
         dpi=300,
-        expand_nested=True,
+        expand_nested=True,  # useful here since the backbone is a nested application model
     )
 
-    print(f"Model architecture saved to: {OUTPUT_PATH}")
+    print(f"Model architecture saved to: {output_path}")
 
 
 if __name__ == "__main__":

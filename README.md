@@ -1,52 +1,166 @@
-# Grape Variety Classification & Explainable AI (XAI)
+# Grape Variety Classification via Artificial Neural Networks
 
-![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-2.10+-orange.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.20+-red.svg)
+## Project Overview
 
-An end-to-end Deep Learning project designed to classify four distinct grape leaf varieties (**Asgari, Yaghooti, Shahani, Farangi**) with high precision. This project showcases the evolution from a baseline ANN to a lightweight, high-performance **MobileNetV2** architecture using Transfer Learning and Fine-Tuning.
+This repository contains an end-to-end deep learning pipeline designed to classify grape varieties using transfer learning and custom neural network optimization. Developed as an undergraduate computer engineering capstone project, the codebase prioritizes a rigorous, production-ready workflow over basic prototyping, ensuring structural modularity, clear separation of concerns, and full reproducibility.
 
-## 🚀 Key Features
-- **Transfer Learning:** Leveraging ImageNet pre-trained weights via MobileNetV2 for feature extraction.
-- **Fine-Tuning:** Unfreezing top layers to specialize the model for horticultural nuances.
-- **Explainable AI (XAI):** Integrated **Grad-CAM** (Gradient-weighted Class Activation Mapping) to visualize which parts of the leaf the model "looks at" during prediction.
-- **Interactive Web UI:** A professional Streamlit dashboard for real-time inference and heatmap visualization.
-- **Robust Evaluation:** Comprehensive metrics including Confusion Matrices and detailed Classification Reports.
+The core architecture leverages a MobileNetV2 backbone optimized through a structured two-stage training strategy:
 
----
+- **Feature Extraction:** The pretrained backbone weights are frozen, and a custom classification head is trained to capture high-level dataset characteristics without destabilizing ImageNet representations.
+- **Partial Fine-Tuning:** A calculated top fraction of the backbone layers is unfrozen and trained alongside the classification head using a highly conservative learning rate, adapting deep morphological features to specific grape varieties.
 
-## 📊 Results & Explainability
+To meet professional deployment and audit standards, the project includes an Explainable AI (XAI) layer using Grad-CAM for feature activation mapping, alongside a dedicated Streamlit web application for interactive local inference.
 
-### Model Evaluation
-The model achieved high accuracy across all four classes. The confusion matrix below illustrates the model's ability to distinguish between similar leaf structures with minimal cross-entropy loss.
+The pipeline is trained to classify four distinct grape varieties:
 
-![Confusion Matrix](evaluation/confusion_matrix.png)
+- Asgari
+- Yaghooti
+- Shahani
+- Farangi
 
-### Explainable AI (Grad-CAM)
-To ensure the model is focusing on biological markers rather than background noise, we implemented Grad-CAM. This provides a transparency layer, highlighting the neural network's focus areas.
+## Core Technical Features
 
-![Grad-CAM Visualization](evaluation/gradcam_result.png)
-*Left: Original Image | Center: Heatmap | Right: Overlay*
+- **Dual-Stage Optimization:** Structured pipeline shifting from rigid feature extraction to fine-grained partial backbone tuning.
+- **Optimized Data Pipeline:** Leverages `tf.data` API implementation with multi-threaded prefetching (`AUTOTUNE`) to eliminate GPU starvation during training.
+- **Explainable AI Integration:** Post-hoc interpretability via Grad-CAM to visually validate model attention maps against empirical data.
+- **Production Architecture:** Decoupled functional scripts isolating training, evaluation, visual profiling, and command-line inference.
+- **Interactive Inference Interface:** A lightweight Streamlit UI bridging raw image uploads to the backend prediction engine.
 
----
+## Technical Methodology
 
-## 📂 Project Structure
+The pipeline follows a strict mathematical and architectural progression to maximize convergence stability on custom domain datasets:
+
 ```text
-├── assets/                 # Test images and static branding
-├── dataset/                # Raw image data (organized by variety)
-├── evaluation/             # Generated plots (CM, Grad-CAM, Architecture)
+Input Image (224x224x3)
+   |
+   v
+Augmentation Layer --> Preprocessing (MobileNetV2 Expectation)
+   |
+   v
+MobileNetV2 Backbone (Frozen / Partially Frozen)
+   |
+   v
+Global Average Pooling 2D --> Batch Normalization
+   |
+   v
+Dense Layer (128 units, ReLU) --> Dropout (0.5)
+   |
+   v
+Softmax Output (Num Classes)
+```
+
+During Stage 2 (Fine-Tuning), the `FINE_TUNE_FRACTION` hyperparameter determines the precise boundary depth where the backbone layers become trainable. This prevents catastrophic forgetting while allowing low-level filters to adapt to subtle target textures and structures.
+
+## Project Directory Layout
+
+```text
+.
+├── app.py
+├── assets/
+│   └── test_grape_1.jpeg
+├── dataset/
+│   ├── Asgari/
+│   ├── Farangi/
+│   ├── Shahani/
+│   └── Yaghooti/
+├── evaluation/
 │   ├── confusion_matrix.png
 │   ├── gradcam_result.png
-│   └── model_architecture.png
-├── models/                 # Serialized weights and metadata
+│   ├── model_architecture.png
+│   └── training_plot_combined.png
+├── models/
+│   ├── class_names.npy
 │   ├── grape_model_finetuned_final.h5
-│   └── class_names.npy
-├── src/                    # Source code modules
-│   ├── train_model.py      # Transfer learning & fine-tuning pipeline
-│   ├── predict.py          # Decoupled inference engine
-│   ├── evaluate_model.py   # Metric generation and CM plotting
-│   ├── gradcam.py          # XAI implementation logic
-│   └── visualize_model.py  # Keras plot_model utilities
-├── app.py                  # Streamlit Web Application
-├── requirements.txt        # Dependency manifest
-└── run_app.bat             # Windows execution script
+│   └── grape_model_stage1.h5
+├── src/
+│   ├── evaluate_model.py
+│   ├── gradcam.py
+│   ├── predict.py
+│   ├── train_model.py
+│   └── visualize_model.py
+├── requirements.txt
+├── run_app.bat
+└── README.md
+```
+
+## Installation & Setup
+
+Clone the repository and install the verified dependency tree within a virtual environment:
+
+```bash
+git clone <repository-url>
+cd <repository-folder>
+python -m venv venv
+source venv/bin/activate  # On Windows use: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Usage & Execution
+
+All execution pipelines must be initiated from the root of the project directory.
+
+### 1. Model Training Workflow
+
+To execute the dual-stage training pipeline, build checkpoints, and output performance curves:
+
+```bash
+python src/train_model.py
+```
+
+Outputs generated: `models/grape_model_stage1.h5`, `models/grape_model_finetuned_final.h5`, `models/class_names.npy`, and `evaluation/training_plot_combined.png`.
+
+### 2. Quantitative Metric Evaluation
+
+To compute statistical performance vectors including precision, recall, F1-score, and export the confusion matrix layout:
+
+```bash
+python src/evaluate_model.py
+```
+
+Outputs generated: detailed classification report printed to standard output; matrix saved to `evaluation/confusion_matrix.png`.
+
+### 3. Standalone Image Inference (CLI)
+
+To run local batch inference on a target image path using the production weight files:
+
+```bash
+python src/predict.py assets/test_grape_1.jpeg
+```
+
+### 4. XAI Heatmap Generation
+
+To map spatial activation maps on a target sample to verify feature focus:
+
+```bash
+python src/gradcam.py
+```
+
+Outputs generated: visual overlay graph located at `evaluation/gradcam_result.png`.
+
+### 5. Graph Architecture Visualization
+
+To render a high-resolution topological map of the combined Keras layers:
+
+```bash
+python src/visualize_model.py
+```
+
+Outputs generated: `evaluation/model_architecture.png`.
+
+### 6. Interactive Interface Deployment
+
+To spin up the web interface for manual image uploads and real-time visualization:
+
+```bash
+streamlit run app.py
+```
+
+Alternative for Windows environments: simply double-click or run `run_app.bat`.
+
+## Reproducibility & Compliance Notes
+
+All dependency versions are strictly pinned inside `requirements.txt`. Random state values and training seeds are defined consistently across modules (`SEED = 42`) to guarantee deterministic pipeline execution. Evaluation artifacts are cleanly isolated within the `evaluation/` directory for granular code reviews and audit transparency.
+
+## License
+
+This project is licensed under the MIT License — see the `LICENSE` file for details.
