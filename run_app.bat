@@ -1,15 +1,4 @@
 @echo off
-
-REM ============================================================
-REM Streamlit App Launcher
-REM Runs the grape disease detection web interface
-REM ============================================================
-
-cd /d %~dp0
-
-echo Starting Streamlit application...
-echo.
-
-streamlit run app.py
-
+cd /d "%~dp0"
+".venv\Scripts\python.exe" -m streamlit run leaf_app.py
 pause
