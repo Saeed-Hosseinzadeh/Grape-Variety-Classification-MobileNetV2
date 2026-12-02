@@ -1,0 +1,30 @@
+[
+  {
+    "image": "Black_rot.jpg",
+    "source": "raw/color/Grape___Black_rot/00090b0f-c140-4e77-8d20-d39f67b75fcc___FAM_B.Rot 0376.JPG",
+    "label": "Black_rot",
+    "prediction": "Black_rot",
+    "score": 0.971741259098053
+  },
+  {
+    "image": "Esca.jpg",
+    "source": "raw/color/Grape___Esca_(Black_Measles)/011f307f-e06b-4604-9419-d940f7b00290___FAM_B.Msls 1096.JPG",
+    "label": "Esca",
+    "prediction": "Esca",
+    "score": 0.9999967813491821
+  },
+  {
+    "image": "Healthy.jpg",
+    "source": "raw/color/Grape___healthy/00e00912-bf75-4cf8-8b7d-ad64b73bea5f___Mt.N.V_HL 6067.JPG",
+    "label": "Healthy",
+    "prediction": "Healthy",
+    "score": 0.9999423027038574
+  },
+  {
+    "image": "Leaf_blight.jpg",
+    "source": "raw/color/Grape___Leaf_blight_(Isariopsis_Leaf_Spot)/00a962ad-573b-44b1-97ae-912a6bd6e0b0___FAM_L.Blight 1431.JPG",
+    "label": "Leaf_blight",
+    "prediction": "Leaf_blight",
+    "score": 0.9966989159584045
+  }
+]
